@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { ClinicAgent, UserId, Workspace } from "./types";
+import { ClinicAgent, UserId } from "./types";
 import { INITIAL_CLINIC_AGENTS } from "./data";
 
 const STORAGE_KEY = "cricket-ucc-demo-v1";
@@ -39,7 +39,6 @@ export interface SharedItem {
 
 interface PersistedState {
   userId: UserId | null;
-  workspace: Workspace;
   clinicAgents: ClinicAgent[];
   plan: PlanApproval;
   sharedItem: SharedItem;
@@ -63,7 +62,6 @@ const DEFAULT_SHARED_ITEM: SharedItem = {
 
 const DEFAULT_STATE: PersistedState = {
   userId: null,
-  workspace: "private",
   clinicAgents: INITIAL_CLINIC_AGENTS,
   plan: { approved: false },
   sharedItem: DEFAULT_SHARED_ITEM,
@@ -72,7 +70,6 @@ const DEFAULT_STATE: PersistedState = {
 interface SessionContextValue extends PersistedState {
   ready: boolean;
   setUserId: (id: UserId | null) => void;
-  setWorkspace: (w: Workspace) => void;
   addClinicAgent: (agent: ClinicAgent) => void;
   approvePlan: (approverName: string) => void;
   resetPlan: () => void;
@@ -115,11 +112,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [state, ready]);
 
   const setUserId = useCallback((id: UserId | null) => {
-    setState((prev) => ({ ...prev, userId: id, workspace: "private" }));
-  }, []);
-
-  const setWorkspace = useCallback((w: Workspace) => {
-    setState((prev) => ({ ...prev, workspace: w }));
+    setState((prev) => ({ ...prev, userId: id }));
   }, []);
 
   const addClinicAgent = useCallback((agent: ClinicAgent) => {
@@ -178,7 +171,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(() => {
-    setState((prev) => ({ ...prev, userId: null, workspace: "private" }));
+    setState((prev) => ({ ...prev, userId: null }));
   }, []);
 
   const value = useMemo<SessionContextValue>(
@@ -186,7 +179,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       ...state,
       ready,
       setUserId,
-      setWorkspace,
       addClinicAgent,
       approvePlan,
       resetPlan,
@@ -194,7 +186,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       addComment,
       signOut,
     }),
-    [state, ready, setUserId, setWorkspace, addClinicAgent, approvePlan, resetPlan, shareItemToTeam, addComment, signOut]
+    [state, ready, setUserId, addClinicAgent, approvePlan, resetPlan, shareItemToTeam, addComment, signOut]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

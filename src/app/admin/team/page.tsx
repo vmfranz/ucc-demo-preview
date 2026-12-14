@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { useSession } from "@/lib/session";
 import { TEAM_MEMBERS } from "@/lib/data";
 
-export default function TeamPage() {
+export default function AdminTeamPage() {
   const { userId, sharedItem, shareItemToTeam, addComment } = useSession();
   const currentUser = TEAM_MEMBERS.find((m) => m.id === userId) ?? TEAM_MEMBERS[0];
   const [comment, setComment] = useState("");
@@ -22,11 +22,31 @@ export default function TeamPage() {
   }
 
   return (
-    <AppShell title="Team collaboration" subtitle="Share work from a private space into the shared team space, with comments.">
+    <AppShell title="Team" subtitle="Who's signed in to this UpperCervicalCare.com workspace, and what they've shared.">
+      <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-navy/35">Members</p>
+      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {TEAM_MEMBERS.map((member) => (
+          <Card key={member.id} className="flex items-center gap-3 p-4">
+            <span
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+              style={{ backgroundColor: member.color }}
+            >
+              {member.initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-heading text-sm font-bold text-navy">{member.name}</p>
+              <p className="truncate text-[11px] text-navy/50">{member.role}</p>
+            </div>
+            {member.id === currentUser.id ? <Badge tone="blue" className="ml-auto shrink-0">You</Badge> : null}
+          </Card>
+        ))}
+      </div>
+
+      <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-navy/35">Sharing</p>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section>
-          <p className="mb-3 flex items-center gap-2 font-heading text-sm font-bold text-navy">
-            <Lock className="h-4 w-4 text-uc-blue" /> {currentUser.name}&apos;s private space
+          <p className="mb-3 flex items-center gap-2 text-xs font-bold text-navy/55">
+            <Lock className="h-3.5 w-3.5 text-uc-blue" /> {currentUser.name}&apos;s private space
           </p>
           <Card className="p-5">
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -48,8 +68,8 @@ export default function TeamPage() {
         </section>
 
         <section>
-          <p className="mb-3 flex items-center gap-2 font-heading text-sm font-bold text-navy">
-            <Users2 className="h-4 w-4 text-uc-gold" /> UpperCervicalCare.com team space
+          <p className="mb-3 flex items-center gap-2 text-xs font-bold text-navy/55">
+            <Users2 className="h-3.5 w-3.5 text-uc-gold" /> UpperCervicalCare.com team space
           </p>
           {sharedItem.shared ? (
             <Card className="p-5">
@@ -98,7 +118,7 @@ export default function TeamPage() {
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     placeholder={`Comment as ${currentUser.name}…`}
-                    className="flex-1 rounded-xl border border-navy/15 bg-cream/60 px-3.5 py-2.5 text-sm text-navy focus:outline-none"
+                    className="flex-1 rounded-full border border-navy/15 bg-cream/60 px-4 py-2.5 text-sm text-navy focus:outline-none"
                   />
                   <Button size="md" type="submit" disabled={!comment.trim()}>
                     <Send className="h-3.5 w-3.5" />

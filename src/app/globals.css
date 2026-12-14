@@ -101,3 +101,34 @@ h4,
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
 }
+
+@keyframes bounce-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-bounce-soft {
+  animation: bounce-soft 1.6s ease-in-out infinite;
+}
+
+@keyframes blob-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(2%, -3%) scale(1.05);
+  }
+}
+.animate-blob {
+  animation: blob-drift 14s ease-in-out infinite;
+}
+
+/* Cricket-style pill controls */
+.pill {
+  border-radius: 9999px;
+}

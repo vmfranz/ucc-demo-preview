@@ -30,14 +30,14 @@ export function ClinicDetailClient({ clinicId }: { clinicId: string }) {
 
   if (!agent) {
     return (
-      <AppShell title="Clinic agent">
+      <AppShell title="Cricket">
         <p className="text-sm text-navy/55">
           {ready
-            ? "This clinic agent hasn't been created yet in this browser — go to Clinic agents and create it first."
+            ? "This clinic cricket hasn't been created yet in this browser — go to Crickets and add it first."
             : "Loading…"}
         </p>
-        <Button variant="secondary" size="sm" className="mt-4" onClick={() => router.push("/clinics")}>
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to clinic agents
+        <Button variant="secondary" size="sm" className="mt-4" onClick={() => router.push("/crickets")}>
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to crickets
         </Button>
       </AppShell>
     );
@@ -46,10 +46,10 @@ export function ClinicDetailClient({ clinicId }: { clinicId: string }) {
   return (
     <AppShell title={agent.clinicName} subtitle={`${agent.doctorName} · ${agent.city}, ${agent.state}`}>
       <button
-        onClick={() => router.push("/clinics")}
+        onClick={() => router.push("/crickets")}
         className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-navy/45 hover:text-uc-blue"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> All clinic agents
+        <ArrowLeft className="h-3.5 w-3.5" /> All crickets
       </button>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
@@ -61,7 +61,7 @@ export function ClinicDetailClient({ clinicId }: { clinicId: string }) {
                   <Building2 className="h-6 w-6 text-uc-blue" />
                 </span>
                 <div>
-                  <p className="font-heading text-base font-bold text-navy">{agent.clinicName}&apos;s agent</p>
+                  <p className="font-heading text-base font-bold text-navy">{agent.clinicName}&apos;s cricket</p>
                   <p className="text-xs text-navy/50">Scoped only to this clinic&apos;s own data</p>
                 </div>
               </div>
@@ -86,7 +86,7 @@ export function ClinicDetailClient({ clinicId }: { clinicId: string }) {
 
           <Card className="p-6">
             <p className="mb-3 flex items-center gap-2 font-heading text-sm font-bold text-navy">
-              <MessageCircle className="h-4 w-4 text-uc-blue" /> Sample questions this agent can already answer
+              <MessageCircle className="h-4 w-4 text-uc-blue" /> Sample questions this cricket can already answer
             </p>
             <div className="space-y-3">
               {SAMPLE_QA.map((qa) => (
@@ -125,7 +125,7 @@ export function ClinicDetailClient({ clinicId }: { clinicId: string }) {
           </Card>
 
           <Card className="p-5 text-[11px] leading-relaxed text-navy/45">
-            This clinic agent only sees {agent.clinicName}&apos;s own data. It doesn&apos;t have access to
+            This clinic cricket only sees {agent.clinicName}&apos;s own data. It doesn&apos;t have access to
             other clinics&apos; patients, pricing or relationship history.
           </Card>
         </div>

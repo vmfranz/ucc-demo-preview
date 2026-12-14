@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat, Lato } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "@/lib/session";
+import { AgentProvider } from "@/lib/agent";
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${montserrat.variable} ${lato.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-cream text-navy">
-        <SessionProvider>{children}</SessionProvider>
+        <SessionProvider>
+          <AgentProvider>{children}</AgentProvider>
+        </SessionProvider>
       </body>
     </html>
   );

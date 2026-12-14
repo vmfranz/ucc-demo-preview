@@ -1,72 +1,128 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, TrendingUp } from "lucide-react";
+import { ArrowRight, BarChart3, BrainCircuit, Bug, ClipboardCheck, Sparkles } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { ChatPanel } from "@/components/chat/ChatPanel";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { COMPANY_SNAPSHOT, PROACTIVE_SUGGESTIONS } from "@/lib/data";
+import { Mascot } from "@/components/cricket/Mascot";
+import { BRAIN_SOURCES, PROACTIVE_SUGGESTIONS, TEAM_MEMBERS } from "@/lib/data";
 import { useSession } from "@/lib/session";
-import { TEAM_MEMBERS } from "@/lib/data";
+import { useAgent } from "@/lib/agent";
+
+const QUICK_START = [
+  { label: "Build a dashboard", href: "/dashboards", icon: BarChart3 },
+  { label: "Check in on a clinic cricket", href: "/crickets", icon: Bug },
+  { label: "Teach Cricket more", href: "/brain", icon: BrainCircuit },
+  { label: "Review what needs your yes", href: "/crickets/team-room", icon: ClipboardCheck },
+];
 
 export function HomeClient() {
   const { userId } = useSession();
+  const { send, setOpen } = useAgent();
+  const [prompt, setPrompt] = useState("");
   const currentUser = TEAM_MEMBERS.find((m) => m.id === userId) ?? TEAM_MEMBERS[0];
-  const progressPct = Math.min(100, Math.round((COMPANY_SNAPSHOT.currentMRR / COMPANY_SNAPSHOT.targetMRR) * 100));
+  const whatChanged = PROACTIVE_SUGGESTIONS[0];
+
+  function submitPrompt(e: React.FormEvent) {
+    e.preventDefault();
+    if (!prompt.trim()) return;
+    send(prompt);
+    setOpen(true);
+    setPrompt("");
+  }
 
   return (
-    <AppShell title={`Welcome back, ${currentUser.name}`} subtitle="Your AI chief executive officer is online and caught up.">
-      <div className="grid h-[calc(100vh-176px)] min-h-[520px] grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-        <ChatPanel />
+    <AppShell title="Home">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="font-heading text-center text-3xl font-bold text-navy">Welcome, {currentUser.name}.</h1>
 
-        <div className="flex min-h-0 flex-col gap-5 overflow-y-auto pr-1">
-          <Card className="p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="font-heading text-sm font-bold text-navy">Company pulse</p>
-              <TrendingUp className="h-4 w-4 text-uc-blue" />
-            </div>
-            <p className="text-2xl font-bold text-navy">
-              ${COMPANY_SNAPSHOT.currentMRR.toLocaleString()}
-              <span className="ml-1 text-xs font-semibold text-navy/40">MRR</span>
-            </p>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-mist">
-              <div className="h-full rounded-full bg-uc-blue" style={{ width: `${progressPct}%` }} />
-            </div>
-            <p className="mt-1.5 text-[11px] text-navy/50">
-              {progressPct}% of the ${COMPANY_SNAPSHOT.targetMRR.toLocaleString()} target &middot; {COMPANY_SNAPSHOT.timeframeMonths}-month horizon
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-navy/8 pt-4 text-center">
+        <form
+          onSubmit={submitPrompt}
+          className="mx-auto mt-7 flex items-center gap-2 rounded-full border border-navy/10 bg-white px-3 py-2.5 shadow-sm"
+        >
+          <Sparkles className="ml-2 h-4 w-4 shrink-0 text-uc-blue" />
+          <input
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="Ask Atlas anything, or tell it what to do next…"
+            className="flex-1 bg-transparent text-sm text-navy placeholder:text-navy/35 focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={!prompt.trim()}
+            className="flex items-center gap-1.5 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition-opacity disabled:opacity-40"
+          >
+            Ask Atlas <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </form>
+
+        <Link href={whatChanged.href}>
+          <Card className="group mt-8 p-5 transition-all hover:-translate-y-0.5 hover:border-uc-blue hover:shadow-md">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-heading text-lg font-bold text-navy">{COMPANY_SNAPSHOT.listings.toLocaleString()}</p>
-                <p className="text-[11px] text-navy/50">Directory listings</p>
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-navy/35">
+                  What changed this week
+                </p>
+                <p className="font-heading text-base font-bold text-navy">{whatChanged.title}</p>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-navy/55">{whatChanged.body}</p>
               </div>
-              <div>
-                <p className="font-heading text-lg font-bold text-navy">{COMPANY_SNAPSHOT.payingClinics}</p>
-                <p className="text-[11px] text-navy/50">Paying clinics</p>
-              </div>
+              <Badge tone="blue" className="shrink-0">
+                {whatChanged.impact}
+              </Badge>
             </div>
+            <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-uc-blue">
+              {whatChanged.cta}
+              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+            </span>
           </Card>
+        </Link>
 
-          <div>
-            <p className="mb-3 font-heading text-sm font-bold text-navy">Today&apos;s suggestions from Atlas</p>
-            <div className="space-y-3">
-              {PROACTIVE_SUGGESTIONS.map((s) => (
-                <Link key={s.id} href={s.href}>
-                  <Card className="group p-4 transition-all hover:-translate-y-0.5 hover:border-uc-blue hover:shadow-md">
-                    <div className="mb-1.5 flex items-start justify-between gap-2">
-                      <Badge tone="blue">{s.impact}</Badge>
-                    </div>
-                    <p className="font-heading text-[13px] font-bold leading-snug text-navy">{s.title}</p>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-navy/55">{s.body}</p>
-                    <span className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-uc-blue">
-                      {s.cta}
-                      <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </Card>
-                </Link>
-              ))}
-            </div>
+        <Link
+          href="/brain"
+          className="mt-4 flex items-center justify-center gap-1.5 text-xs font-semibold text-navy/40 hover:text-uc-blue"
+        >
+          <Mascot size={13} className="text-uc-gold" />
+          From your company brain &middot; {BRAIN_SOURCES.length} sources
+        </Link>
+
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {QUICK_START.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="group flex flex-col items-center gap-2.5 rounded-2xl border border-navy/8 bg-white px-3 py-5 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-uc-blue hover:shadow-md"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mist text-uc-blue group-hover:bg-uc-blue group-hover:text-white">
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="text-[12px] font-semibold leading-tight text-navy">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mt-10">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-navy/35">More from Atlas</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {PROACTIVE_SUGGESTIONS.slice(1).map((s) => (
+              <Link key={s.id} href={s.href}>
+                <Card className="group h-full p-4 transition-all hover:-translate-y-0.5 hover:border-uc-blue hover:shadow-md">
+                  <Badge tone="blue" className="mb-1.5">
+                    {s.impact}
+                  </Badge>
+                  <p className="font-heading text-[13px] font-bold leading-snug text-navy">{s.title}</p>
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-navy/55">{s.body}</p>
+                  <span className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-uc-blue">
+                    {s.cta}
+                    <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Card>
+              </Link>
+            ))}
           </div>
         </div>
       </div>

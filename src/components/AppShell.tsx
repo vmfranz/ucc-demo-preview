@@ -5,88 +5,196 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   BarChart3,
+  Bell,
   BrainCircuit,
-  Building2,
+  Bug,
   ChevronDown,
-  ClipboardCheck,
-  Home,
+  ChevronsLeft,
+  ChevronsRight,
+  CreditCard,
+  KeyRound,
   LogOut,
+  Mail,
+  MessageSquareText,
+  Palette,
   Plug,
-  Store,
+  PlusCircle,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
   Users2,
-  Workflow,
 } from "lucide-react";
 import clsx from "clsx";
 import { Logo } from "./Logo";
-import { PoweredByCricket } from "./PoweredByCricket";
+import { Mascot } from "./cricket/Mascot";
+import { AgentPanel } from "./AgentPanel";
 import { FirstLookBadge } from "./FirstLookBadge";
 import { useSession } from "@/lib/session";
+import { useAgent } from "@/lib/agent";
 import { TEAM_MEMBERS } from "@/lib/data";
 
-const NAV_ITEMS = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/work", label: "Proactive work", icon: Workflow },
-  { href: "/connections", label: "Connections", icon: Plug },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  badge?: number;
+}
+
+const WORKSPACE_ITEMS: NavItem[] = [
+  { href: "/home", label: "Home", icon: Sparkles },
+  { href: "/dashboards", label: "Dashboards", icon: BarChart3 },
   { href: "/brain", label: "Company brain", icon: BrainCircuit },
-  { href: "/clinics", label: "Clinic agents", icon: Building2 },
-  { href: "/dashboard", label: "Dashboards", icon: BarChart3 },
-  { href: "/plan", label: "Flag & plan", icon: ClipboardCheck },
-  { href: "/store", label: "Store", icon: Store },
-  { href: "/team", label: "Team space", icon: Users2 },
 ];
+
+const CRICKET_ITEMS: NavItem[] = [
+  { href: "/crickets", label: "All crickets", icon: Bug },
+  { href: "/crickets/new", label: "Add a cricket", icon: PlusCircle },
+];
+
+const TOOL_ITEMS: NavItem[] = [{ href: "/tools", label: "All tools", icon: Plug }, { href: "/store", label: "Store", icon: ShoppingBag }];
+
+const PINNED_TOOLS: NavItem[] = [
+  { href: "/tools", label: "Email & campaigns", icon: Mail, badge: 2 },
+  { href: "/tools", label: "Team chat", icon: MessageSquareText, badge: 1 },
+];
+
+const ADMIN_ITEMS: NavItem[] = [
+  { href: "/admin/team", label: "Team", icon: Users2 },
+  { href: "/admin/licenses", label: "Licenses", icon: KeyRound },
+  { href: "/admin/brand", label: "Brand", icon: Palette },
+  { href: "/admin/usage-billing", label: "Usage and billing", icon: CreditCard },
+  { href: "/admin/security", label: "Security", icon: ShieldCheck },
+];
+
+const ALL_NAV = [...WORKSPACE_ITEMS, ...CRICKET_ITEMS, ...TOOL_ITEMS, ...ADMIN_ITEMS];
 
 export function AppShell({
   children,
   title,
   subtitle,
+  headerExtra,
 }: {
   children: React.ReactNode;
   title: string;
   subtitle?: string;
+  headerExtra?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { userId, setUserId, workspace, setWorkspace, ready } = useSession();
+  const { userId, setUserId, ready } = useSession();
+  const { setOpen: setAgentOpen } = useAgent();
+  const [collapsed, setCollapsed] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
-    if (ready && !userId) {
-      setUserId("aaron");
-    }
+    if (ready && !userId) setUserId("aaron");
   }, [ready, userId, setUserId]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen(true);
+      }
+      if (e.key === "Escape") setPaletteOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const currentUser = TEAM_MEMBERS.find((m) => m.id === userId) ?? TEAM_MEMBERS[0];
 
   return (
     <div className="flex h-screen bg-cream">
-      <aside className="flex h-screen w-[248px] shrink-0 flex-col overflow-y-auto bg-navy px-4 py-5">
-        <div className="mb-6 flex items-center justify-between px-1">
-          <Logo variant="reverse" width={136} />
+      <aside
+        className={clsx(
+          "flex h-screen shrink-0 flex-col overflow-y-auto overflow-x-hidden bg-navy transition-[width] duration-200",
+          collapsed ? "w-[76px] px-2.5 py-5" : "w-[264px] px-3.5 py-5"
+        )}
+      >
+        <div className={clsx("mb-5 flex items-center gap-2 px-1", collapsed && "justify-center")}>
+          {!collapsed ? (
+            <>
+              <Logo variant="reverse" width={118} />
+            </>
+          ) : (
+            <Mascot size={26} className="text-uc-gold" />
+          )}
         </div>
-        <PoweredByCricket dark className="mb-6 w-fit" />
 
-        <nav className="flex-1 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href || pathname?.startsWith(item.href + "/");
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={clsx(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
-                  active ? "bg-white/15 text-white" : "text-white/60 hover:bg-white/8 hover:text-white/90"
-                )}
-              >
-                <Icon className="h-4 w-4" strokeWidth={2} style={{ color: active ? "#2A7FC2" : undefined }} />
-                {item.label}
-              </Link>
-            );
-          })}
+        {!collapsed ? (
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="mb-2 flex items-center gap-2 rounded-full bg-white/8 px-3.5 py-2 text-left text-xs font-semibold text-white/55 hover:bg-white/12"
+          >
+            <Search className="h-3.5 w-3.5" />
+            Search…
+            <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[10px]">Ctrl K</span>
+          </button>
+        ) : (
+          <button
+            onClick={() => setPaletteOpen(true)}
+            className="mb-2 flex items-center justify-center rounded-full bg-white/8 p-2.5 text-white/55 hover:bg-white/12"
+          >
+            <Search className="h-4 w-4" />
+          </button>
+        )}
+
+        <button
+          onClick={() => setAgentOpen(true)}
+          className={clsx(
+            "mb-4 flex items-center gap-2 rounded-full bg-uc-blue/90 px-3.5 py-2 text-xs font-bold text-white hover:bg-uc-blue",
+            collapsed && "justify-center px-2.5"
+          )}
+        >
+          <Mascot size={14} className="text-white" />
+          {!collapsed && "Assistant"}
+        </button>
+
+        <nav className="flex-1 space-y-5">
+          <NavSection label="Workspace" items={WORKSPACE_ITEMS} pathname={pathname} collapsed={collapsed} />
+          <NavSection label="Crickets" items={CRICKET_ITEMS} pathname={pathname} collapsed={collapsed} />
+          <div>
+            <NavSection label="Tools" items={TOOL_ITEMS} pathname={pathname} collapsed={collapsed} />
+            {!collapsed ? (
+              <div className="mt-1 space-y-0.5">
+                {PINNED_TOOLS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-white/45 hover:bg-white/8 hover:text-white/80"
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {item.badge ? (
+                        <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-uc-gold px-1 text-[9px] font-bold text-white">
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+          <NavSection label="Admin" items={ADMIN_ITEMS} pathname={pathname} collapsed={collapsed} />
         </nav>
 
-        <div className="mt-6 space-y-3 border-t border-white/10 pt-4">
-          <WorkspaceToggle workspace={workspace} setWorkspace={setWorkspace} />
-          <UserMenu currentUser={currentUser} onSignOut={() => router.push("/")} />
+        <div className="mt-4 space-y-2 border-t border-white/10 pt-3.5">
+          <button
+            onClick={() => setCollapsed((v) => !v)}
+            className={clsx(
+              "flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-semibold text-white/40 hover:bg-white/8 hover:text-white/70",
+              collapsed && "justify-center"
+            )}
+          >
+            {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+            {!collapsed && "Collapse"}
+          </button>
+          <UserMenu currentUser={currentUser} collapsed={collapsed} onSignOut={() => router.push("/")} />
         </div>
       </aside>
 
@@ -96,50 +204,66 @@ export function AppShell({
             <h1 className="font-heading text-2xl font-bold text-navy">{title}</h1>
             {subtitle ? <p className="mt-0.5 text-sm text-navy/55">{subtitle}</p> : null}
           </div>
-          <FirstLookBadge />
+          <div className="flex items-center gap-3">
+            {headerExtra}
+            <FirstLookBadge />
+          </div>
         </header>
         <main className="flex-1 overflow-y-auto px-8 py-7">{children}</main>
       </div>
+
+      <AgentPanel />
+      {paletteOpen ? <CommandPalette onClose={() => setPaletteOpen(false)} /> : null}
     </div>
   );
 }
 
-function WorkspaceToggle({
-  workspace,
-  setWorkspace,
+function NavSection({
+  label,
+  items,
+  pathname,
+  collapsed,
 }: {
-  workspace: "private" | "team";
-  setWorkspace: (w: "private" | "team") => void;
+  label: string;
+  items: NavItem[];
+  pathname: string | null;
+  collapsed: boolean;
 }) {
   return (
-    <div className="flex rounded-lg bg-white/10 p-1 text-xs font-semibold">
-      <button
-        onClick={() => setWorkspace("private")}
-        className={clsx(
-          "flex-1 rounded-md px-2 py-1.5 transition-colors",
-          workspace === "private" ? "bg-white text-navy" : "text-white/60 hover:text-white"
-        )}
-      >
-        Private space
-      </button>
-      <button
-        onClick={() => setWorkspace("team")}
-        className={clsx(
-          "flex-1 rounded-md px-2 py-1.5 transition-colors",
-          workspace === "team" ? "bg-white text-navy" : "text-white/60 hover:text-white"
-        )}
-      >
-        Team space
-      </button>
+    <div>
+      {!collapsed ? <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-white/30">{label}</p> : null}
+      <div className="space-y-0.5">
+        {items.map((item) => {
+          const active = pathname === item.href || (item.href !== "/tools" && pathname?.startsWith(item.href + "/"));
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href + item.label}
+              href={item.href}
+              title={collapsed ? item.label : undefined}
+              className={clsx(
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                collapsed && "justify-center px-2.5",
+                active ? "bg-white/15 text-white" : "text-white/60 hover:bg-white/8 hover:text-white/90"
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" style={{ color: active ? "#2A7FC2" : undefined }} />
+              {!collapsed && <span className="truncate">{item.label}</span>}
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 function UserMenu({
   currentUser,
+  collapsed,
   onSignOut,
 }: {
   currentUser: { id: string; name: string; role: string; initials: string; color: string };
+  collapsed: boolean;
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -158,23 +282,35 @@ function UserMenu({
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-white/8"
+        className={clsx(
+          "flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-white/8",
+          collapsed && "justify-center px-0"
+        )}
       >
-        <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-          style={{ backgroundColor: currentUser.color }}
-        >
-          {currentUser.initials}
+        <span className="relative shrink-0">
+          <span
+            className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white"
+            style={{ backgroundColor: currentUser.color }}
+          >
+            {currentUser.initials}
+          </span>
+          <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-navy bg-uc-gold">
+            <Bell className="h-2 w-2 text-navy" />
+          </span>
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-white">{currentUser.name}</span>
-          <span className="block truncate text-[11px] text-white/50">{currentUser.role}</span>
-        </span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/50" />
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-white">{currentUser.name}</span>
+              <span className="block truncate text-[11px] text-white/50">{currentUser.role}</span>
+            </span>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/50" />
+          </>
+        )}
       </button>
 
       {open ? (
-        <div className="absolute bottom-full left-0 z-20 mb-2 w-full rounded-xl border border-navy/10 bg-white p-1.5 shadow-lg">
+        <div className="absolute bottom-full left-0 z-20 mb-2 w-52 rounded-xl border border-navy/10 bg-white p-1.5 shadow-lg">
           {TEAM_MEMBERS.map((member) => (
             <button
               key={member.id}
@@ -202,10 +338,53 @@ function UserMenu({
             className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold text-navy/60 hover:bg-mist"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Sign out
+            Restart onboarding
           </button>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function CommandPalette({ onClose }: { onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const filtered = ALL_NAV.filter((item) => item.label.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-navy/40 pt-[14vh]" onClick={onClose}>
+      <div
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-2.5 border-b border-navy/8 px-4 py-3.5">
+          <Search className="h-4 w-4 text-navy/35" />
+          <input
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search Cricket…"
+            className="flex-1 bg-transparent text-sm text-navy placeholder:text-navy/35 focus:outline-none"
+          />
+          <span className="rounded-md bg-mist px-1.5 py-0.5 text-[10px] font-semibold text-navy/50">Esc</span>
+        </div>
+        <div className="max-h-80 overflow-y-auto p-1.5">
+          {filtered.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href + item.label}
+                href={item.href}
+                onClick={onClose}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-mist"
+              >
+                <Icon className="h-4 w-4 text-uc-blue" />
+                {item.label}
+              </Link>
+            );
+          })}
+          {filtered.length === 0 ? <p className="px-3 py-6 text-center text-sm text-navy/40">No matches</p> : null}
+        </div>
+      </div>
     </div>
   );
 }

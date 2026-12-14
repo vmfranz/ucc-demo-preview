@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Lock, Mail, Newspaper, RotateCcw } from "lucide-react";
+import { ArrowLeft, Check, Lock, Mail, Newspaper, RotateCcw } from "lucide-react";
 import clsx from "clsx";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/Card";
@@ -12,7 +13,7 @@ import { getWorkTask, WorkTask } from "@/lib/tasks";
 
 const STEP_INTERVAL_MS = 1100;
 
-export function WorkClient() {
+export function OutreachTaskClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const taskId = searchParams.get("task") ?? "outreach";
@@ -20,19 +21,23 @@ export function WorkClient() {
   const [replayCount, setReplayCount] = useState(0);
 
   return (
-    <AppShell title="Proactive work" subtitle="Watch Atlas work a task end to end, with every step visible.">
+    <AppShell title="Outreach cricket" subtitle="Watch a cricket work a task end to end, with every step visible.">
+      <Link href="/crickets/team-room" className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-navy/45 hover:text-uc-blue">
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to the team room
+      </Link>
+
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <TaskTab
           active={taskId === "outreach"}
           icon={<Mail className="h-3.5 w-3.5" />}
           label="Doctor outreach emails"
-          onClick={() => router.push("/work?task=outreach")}
+          onClick={() => router.push("/crickets/outreach-task?task=outreach")}
         />
         <TaskTab
           active={taskId === "article"}
           icon={<Newspaper className="h-3.5 w-3.5" />}
           label="Patient education article"
-          onClick={() => router.push("/work?task=article")}
+          onClick={() => router.push("/crickets/outreach-task?task=article")}
         />
         <Button variant="secondary" size="sm" onClick={() => setReplayCount((r) => r + 1)} className="ml-auto">
           <RotateCcw className="h-3.5 w-3.5" />
@@ -195,10 +200,7 @@ function ArticleResult({
         Patient education draft
       </Badge>
       <h2 className="font-heading text-2xl font-bold text-navy">{article.headline}</h2>
-      <p
-        className="mb-4 mt-1 text-[11px] text-navy/45"
-        dangerouslySetInnerHTML={{ __html: article.meta }}
-      />
+      <p className="mb-4 mt-1 text-[11px] text-navy/45" dangerouslySetInnerHTML={{ __html: article.meta }} />
       <div className="space-y-3.5 text-[14px] leading-relaxed text-navy/80">
         {visibleParagraphs.map((p, i) => (
           <p key={i} className="animate-fade-up">

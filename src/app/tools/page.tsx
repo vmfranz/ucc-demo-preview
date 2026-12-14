@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { CONNECTIONS } from "@/lib/data";
 
-export default function ConnectionsPage() {
+export default function ToolsPage() {
   const [connected, setConnected] = useState<Record<string, boolean>>(
     Object.fromEntries(CONNECTIONS.map((c) => [c.id, c.connected]))
   );
@@ -18,10 +18,7 @@ export default function ConnectionsPage() {
   const connectedCount = Object.values(connected).filter(Boolean).length;
 
   return (
-    <AppShell
-      title="Connections"
-      subtitle="One-click connections that feed Atlas's shared company brain."
-    >
+    <AppShell title="All tools" subtitle="One-click connections that feed Atlas's shared company brain.">
       <div className="mb-6 flex items-center justify-between">
         <p className="text-sm text-navy/55">
           <span className="font-bold text-navy">{connectedCount}</span> of {CONNECTIONS.length} connected

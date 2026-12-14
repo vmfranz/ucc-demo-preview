@@ -23,7 +23,7 @@ export const PROACTIVE_SUGGESTIONS = [
     body: "Hours, bios or photos look stale on these profiles. Patients may be bouncing off out-of-date pages. Want me to draft personalized outreach to each clinic?",
     impact: "Patient trust",
     cta: "Draft outreach",
-    href: "/work?task=outreach",
+    href: "/crickets/outreach-task?task=outreach",
   },
   {
     id: "upgrade-candidates",
@@ -31,7 +31,7 @@ export const PROACTIVE_SUGGESTIONS = [
     body: "They're getting discovered but can't convert on the free tier. I'd like to flag them as warm upgrade candidates for Jess's next outreach pass.",
     impact: "Revenue",
     cta: "See the list",
-    href: "/dashboard",
+    href: "/dashboards/retention",
   },
   {
     id: "profile-drive-budget",
@@ -39,7 +39,7 @@ export const PROACTIVE_SUGGESTIONS = [
     body: "Ashgrove, Thornwell, Prairie Hollow and Hollowcreek are under-spending their local-awareness budget. I can reallocate toward markets with doctor capacity to take new patients.",
     impact: "Growth",
     cta: "Review markets",
-    href: "/plan",
+    href: "/crickets/team-room",
   },
   {
     id: "education-article",
@@ -47,7 +47,7 @@ export const PROACTIVE_SUGGESTIONS = [
     body: "\"What is Upper Cervical Care?\" still drives a third of our organic traffic, but it hasn't been refreshed since the last site update. I can draft a revision that respects our evidence and claims guardrails.",
     impact: "Public awareness",
     cta: "Draft a refresh",
-    href: "/work?task=article",
+    href: "/crickets/outreach-task?task=article",
   },
 ];
 

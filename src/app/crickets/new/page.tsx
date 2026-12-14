@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Building2, Check, Globe } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Globe } from "lucide-react";
 import clsx from "clsx";
 import { AppShell } from "@/components/AppShell";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { useSession } from "@/lib/session";
 import { NEW_CLINIC_ID, NEW_CLINIC_TEMPLATE } from "@/lib/data";
@@ -16,10 +15,10 @@ const CREATE_STEPS = [
   "Extracting services, hours and bios",
   "Learning the clinic's voice from its own pages",
   "Building a dedicated knowledge space",
-  "Spinning up the clinic agent",
+  "Spinning up the clinic cricket",
 ];
 
-export default function ClinicsPage() {
+export default function AddCricketPage() {
   const router = useRouter();
   const { clinicAgents, addClinicAgent } = useSession();
   const [url, setUrl] = useState(NEW_CLINIC_TEMPLATE.url);
@@ -49,7 +48,7 @@ export default function ClinicsPage() {
             "Learned Northridge's hours, insurance list and new-patient process directly from their site, plus the tone Dr. Everly's front desk uses in email.",
         });
       }
-      const t = setTimeout(() => router.push(`/clinics/${id}`), 500);
+      const t = setTimeout(() => router.push(`/crickets/${id}`), 500);
       return () => clearTimeout(t);
     }
     const t = setTimeout(() => setStep((s) => s + 1), 900);
@@ -57,20 +56,24 @@ export default function ClinicsPage() {
   }, [creating, step, addClinicAgent, clinicAgents, router]);
 
   return (
-    <AppShell
-      title="Clinic agents"
-      subtitle="Atlas spins up a dedicated sub-agent and knowledge space for each clinic, starting from its website."
-    >
-      <Card className="mb-8 p-6">
+    <AppShell title="Add a cricket" subtitle="Give Atlas a clinic's website — it spins up a scoped cricket and knowledge space for that practice.">
+      <button
+        onClick={() => router.push("/crickets")}
+        className="mb-5 inline-flex items-center gap-1.5 text-xs font-semibold text-navy/45 hover:text-uc-blue"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> All crickets
+      </button>
+
+      <Card className="p-6 sm:p-8">
         {!creating ? (
           <>
-            <p className="mb-1 font-heading text-base font-bold text-navy">Create a new clinic agent</p>
+            <p className="mb-1 font-heading text-base font-bold text-navy">Create a new clinic cricket</p>
             <p className="mb-4 text-xs text-navy/55">
-              Give Atlas a clinic&apos;s website. It will crawl it, learn its services and voice, and stand up a
-              scoped agent and knowledge space for that one practice.
+              It will crawl the site, learn its services and voice, and stand up a scoped cricket and knowledge
+              space for that one practice.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="flex flex-1 items-center gap-2 rounded-xl border border-navy/15 bg-cream/60 px-3.5 py-2.5">
+              <div className="flex flex-1 items-center gap-2 rounded-full border border-navy/15 bg-cream/60 px-4 py-2.5">
                 <Globe className="h-4 w-4 text-navy/35" />
                 <input
                   value={url}
@@ -86,21 +89,21 @@ export default function ClinicsPage() {
                   setCreating(true);
                 }}
               >
-                Create agent from this website <ArrowRight className="h-3.5 w-3.5" />
+                Create cricket from this website <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>
             {alreadyExists ? (
-              <p className="mt-2 text-xs text-uc-blue">Atlas already has an agent for this clinic — see it below.</p>
+              <p className="mt-2 text-xs text-uc-blue">There&apos;s already a cricket for this clinic — see it in the list.</p>
             ) : (
               <p className="mt-2 text-xs text-navy/40">
-                Sample URL pre-filled for this preview: a fictional practice, Northridge Upper Cervical, on the
-                reserved <code>.example</code> domain so it can never resolve to a real site.
+                Sample URL pre-filled for this preview: a fictional practice on the reserved{" "}
+                <code>.example</code> domain so it can never resolve to a real site.
               </p>
             )}
           </>
         ) : (
           <>
-            <p className="mb-4 font-heading text-base font-bold text-navy">Building {NEW_CLINIC_TEMPLATE.clinicName}&apos;s agent…</p>
+            <p className="mb-4 font-heading text-base font-bold text-navy">Building {NEW_CLINIC_TEMPLATE.clinicName}&apos;s cricket…</p>
             <ol className="space-y-3">
               {CREATE_STEPS.map((s, i) => {
                 const state = i < step ? "done" : i === step ? "active" : "pending";
@@ -124,34 +127,6 @@ export default function ClinicsPage() {
           </>
         )}
       </Card>
-
-      <p className="mb-3 font-heading text-sm font-bold text-navy">Active clinic agents ({clinicAgents.length})</p>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {clinicAgents.map((agent) => (
-          <Card
-            key={agent.id}
-            onClick={() => router.push(`/clinics/${agent.id}`)}
-            className="cursor-pointer p-5 transition-all hover:-translate-y-0.5 hover:border-uc-blue hover:shadow-md"
-          >
-            <div className="mb-3 flex items-start justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-mist">
-                <Building2 className="h-5 w-5 text-uc-blue" />
-              </span>
-              <Badge tone="green">Active</Badge>
-            </div>
-            <p className="font-heading text-sm font-bold text-navy">{agent.clinicName}</p>
-            <p className="text-[11px] text-navy/45">
-              {agent.doctorName} &middot; {agent.city}, {agent.state}
-            </p>
-            <p className="mt-2 text-[12px] leading-relaxed text-navy/55">{agent.summary}</p>
-            <div className="mt-3 flex items-center gap-3 border-t border-navy/8 pt-3 text-[11px] text-navy/45">
-              <span>{agent.pagesIndexed} pages indexed</span>
-              <span>&middot;</span>
-              <span>{agent.faqsLearned} FAQs learned</span>
-            </div>
-          </Card>
-        ))}
-      </div>
     </AppShell>
   );
 }

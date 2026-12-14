@@ -8,8 +8,6 @@ export interface TeamMember {
   color: string;
 }
 
-export type Workspace = "private" | "team";
-
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
